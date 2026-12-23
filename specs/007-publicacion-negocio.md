@@ -1,5 +1,7 @@
 # Especificación 007: Publicación del negocio
 
+> Alcance revisado el 23/12/2026: los apartados referentes a publicación mediante página pública o widget son históricos y quedan reemplazados por la activación del canal WhatsApp del negocio según [turnos-ia-whatsapp.md](turnos-ia-whatsapp.md). Se mantienen las reglas del motor, estado draft/publicado y gestión de historial; en producción no se activa el canal sin conexión verificada y confirmación del dueño.
+
 ## 1. Objetivo
 
 Definir cuándo un tenant puede pasar de un estado de configuración interna a estar disponible públicamente para recibir clientes mediante una página pública de turnos o un widget integrado en un sitio existente.
