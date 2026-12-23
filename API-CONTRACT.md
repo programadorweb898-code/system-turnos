@@ -586,3 +586,7 @@ La grilla de inicio se ancla a cada franja de atención en zona horaria del nego
 ## 27. Nuevos contratos pendientes
 
 Los endpoints conversacionales/WhatsApp y la gestión de cliente por canal son propuestos en [turnos-ia-whatsapp.md, sección 6](specs/turnos-ia-whatsapp.md#6-contratos-nuevos-propuestos-a-acordar-antes-de-implementar), no disponibles hasta su implementación y pruebas. P1 se desarrolla en ramas separadas, sin merge a development/main ni despliegue de producción.
+
+## 28. Configuración conversacional inicial (P2, en implementación)
+
+Consultar [especificación 018](specs/018-configurador-agenda-ia.md). Chat y confirmación son operaciones distintas. Cada respuesta de chat entrega el borrador completo y su versión: el dueño puede revisar o seguir cambiándolo. No persiste servicios, horarios ni reglas hasta confirmar una versión explícitamente. El alcance inicial es negocio draft sin agenda configurada. La edición destructiva de agendas existentes no está habilitada. El contrato preciso de las rutas y códigos se consolidará al verificar la implementación.
