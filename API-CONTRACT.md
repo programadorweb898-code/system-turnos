@@ -604,3 +604,20 @@ POST /api/v1/admin/onboarding/confirm. Request `{conversationId: UUID, draftVers
 El borrador usa name, rubro, timezone, services (name, duration, description?, price?), professionals (name, serviceNames), businessHours (dayOfWeek, startTime, endTime), blockedTimes (ISO con offset, reason?, professionalName?), maxDailyAppointments, minimumBookingNoticeHours, appointmentIntervalMinutes, cancellationPolicy?, customerFields (si se omite, name y phone; si se especifica, debe incluir name y phone; notes opcional). Cuando existe, el GET/PATCH del tenant devuelve onboardingProfile con rubro, cancellationPolicy, customerFields y servicePrices; no acepta una edición directa de ese perfil. Precios, política y campos del cliente son informativos hasta etapas posteriores.
 
 El proveedor se habilita explícitamente mediante ONBOARDING_AI_PROVIDER=openai-compatible, ONBOARDING_AI_BASE_URL, ONBOARDING_AI_MODEL y ONBOARDING_AI_API_KEY. Las credenciales residen en variables servidor, nunca en el frontend/prompt/repositorio. Sin configuración el chat retorna indisponibilidad; las pruebas usan proveedor inyectado. El adaptador exige base HTTPS, timeout 20 segundos y límite de 100 KB de respuesta; impide redirecciones. Esta etapa no requiere pago durante pruebas y no llama al proveedor real sin configuración explícita.
+
+## 30. Recepcionista por canal simulado (P4, simulador verificado)
+
+POST /api/v1/admin/receptionist/simulate, JWT administrativo. Endpoint de prueba, habilitación explícita en entorno no productivo; nunca canal público ni envía WhatsApp. Tenant desde JWT. Request:
+
+```json
+{
+  "customerRef":"sim-cliente-1",
+  "phone":"+5491100000000",
+  "messageId":"99fce492-9d08-41cc-bbfa-fafe5f706da7",
+  "input":{"kind":"text","text":"¿Tenés turno mañana para corte?"}
+}
+```
+
+customerRef 1–64 caracteres alfanuméricos, guión o guión bajo; phone en E.164 sintético, inmutable por conversación; messageId UUID. input acepta text o audio_transcript, texto de 1–2000 caracteres y confidence opcional de 0 a 1 en audio. El audio simulado es sólo una transcripción, no un archivo ni una invocación TTS/STT. Respuesta 200: {messageId,conversationId,version,text,audioText,pending:null | {operationId,action,confirmationText,timezone,serviceName?},appointment?:vistaAutorizada}. audioText idéntico a text para que el futuro adaptador TTS no cambie la respuesta. Acción propuesta no persiste turno hasta confirmación explícita en mensaje posterior; error de negocio puede responder texto actual y alternativas; provider fallido devuelve 503. Misma identidad+messageId+contenido devuelve respuesta previa; contenido distinto devuelve 409. 400 inválido, 401 no autenticado, 404 inexistente o simulador deshabilitado, 409 conflicto, 429 límite, 503 proveedor/servicio no disponible. Confirmar sólo una propuesta propia y vigente mediante respuesta exacta inequívoca, con confianza suficiente si proviene de audio.
+
+Herramientas de dominio internas: getBusiness, listServices, getAvailability, listMyAppointments y execute con contexto de cliente verificado. No exponerlas directamente en HTTP de cliente. Propiedad de turnos por canal, no por teléfono introducido; operación versionada e idempotente. Ver [especificación 020](specs/020-recepcionista-whatsapp.md). Habilitación: `RECEPTIONIST_SIMULATION_ENABLED=true` únicamente fuera de producción; 30 solicitudes/minuto por administrador autenticado. Confirmación posterior exacta `confirmo`, `sí, confirmo` o `confirmar`, normalizada; confianza de audio >= 0.85. Ofertas limitadas a 8 horarios y 4 profesionales por horario, validadas por el motor. Interpretación real opcional mediante `RECEPTIONIST_AI_PROVIDER=openai-compatible`, `RECEPTIONIST_AI_BASE_URL` HTTPS, `RECEPTIONIST_AI_MODEL` y `RECEPTIONIST_AI_API_KEY`. Persistencia por evento con lease/CAS y resultado idempotente; pruebas de integración HTTP reales en PostgreSQL 16.16 con proveedor falso. No hay conexión con WhatsApp ni STT/TTS real.
