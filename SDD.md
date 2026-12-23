@@ -84,11 +84,11 @@ Su ámbito incluye:
 - Next.js.
 - TypeScript.
 - UI/UX.
-- Página pública de reservas.
-- Panel de administración.
+- Registro e inicio de sesión.
+- Panel de administración y chat de configuración.
 - Calendario.
 - Selección de horarios.
-- Widget de integración.
+- Gestión de conexión de WhatsApp.
 - Responsive design.
 - Accesibilidad.
 - Pruebas frontend.
