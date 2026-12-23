@@ -1,0 +1,36 @@
+# P5 — Canal WhatsApp oficial y voz del recepcionista
+
+## 1. Objetivo
+Sistema SaaS de turnos para cualquier negocio sin sitio web externo. Cada negocio configura su propia agenda en el panel (P1–P3), obtiene su WhatsApp empresarial conectado a un recepcionista dedicado exclusivamente al negocio, conversa por texto o notas de voz y resuelve reservas, cancelación y reprogramación con el motor existente. P4 está integrado a development; P5 añade canal real sin delegar reglas al LLM. n8n podrá integrar recordatorios y automatizaciones posteriores, pero no sustituye el motor transaccional.
+
+## 2. Restricciones de la primera versión
+- Sólo Cloud API oficial de Meta; sin automatizar WhatsApp Web ni una sesión personal.
+- No alterar cuentas o números existentes, activar webhooks Meta, enviar mensajes reales, contratar servicios ni desplegar a producción durante P5 de desarrollo. Probar con rutas HTTP reales, PostgreSQL aislado y adaptadores externos mock.
+- Habilitación explícita y configuración servidor. Registro de vínculo administrado: cada phone_number_id y WABA autorizados pertenecen a un tenant; no confiar en tenant del webhook, del mensaje o de la IA. Los secretos no se guardan en repositorio, prompts, frontend ni logs. Onboarding automático de WABA/Embedded Signup y coexistencia con WhatsApp Business existentes requieren fase posterior y evaluación.
+- No limitar el rubro; límites de horarios, duración, cupos y capacidad los aplica el motor, que impide turnos dobles.
+- La ventana de conversación iniciada por el cliente admite respuesta de texto/nota de voz. No iniciar comunicaciones ni mandar plantillas o recordatorios en P5. Si el evento ya excedió la ventana, no enviar respuesta libre. No enviar a terceros. No garantizar costo cero en producción.
+- Alcance mínimo de privacidad: ningún audio bruto en la BD ni logs; retener únicamente datos operativos acotados, con futura política de borrado y consentimiento/aviso de IA. Si falta proveedor de voz, ofrecer texto. La respuesta voz reproduce el mismo contenido del texto comprobado.
+
+## 3. Entrada y salida
+GET de verificación del webhook: modo subscribe y verify token comparado de forma segura, devuelve hub.challenge sólo si coincide. POST: HMAC-SHA256 del cuerpo binario exacto y App Secret; validar antes de parsear y rechazar firmas incorrectas, payloads inválidos y excesivos. Resolver la identidad del cliente desde remitente legítimo y la del negocio desde cuenta/número registrados. Status, campos no soportados y números desconocidos no crean turnos.
+
+Identificador externo WAMID se transforma a UUID estable para P4; duplicados y payload conflictivo no generan nuevas operaciones. Persistir evento antes del ACK, con procesamiento duradero, orden/concurrencia controlados y reintentos acotados; no bloquear respuesta HTTP mientras conversa con modelo. Guardar estado de respuesta saliente. Entrega exactamente una vez por API remota no es garantizable tras fallo ambiguo; evitar reintento ciego si la API pudo aceptar un mensaje. Distinguir fallas conocidas de estado incierto.
+
+Notas de voz: recuperar metadata y medio autenticados por ID, límite de tamaño/duración y MIME, URL HTTPS en dominios Meta aprobados, no redirecciones arbitrarias. Transcribir con proveedor configurado explícitamente; nunca inventar confianza. El diálogo admite nota de voz pero operaciones requieren confirmación inequívoca posterior; audio sin confianza válida >=0.85 debe reconfirmarse por escrito. La síntesis usa audioText del servidor sin cambiar su significado, formato admitido por WhatsApp; si falla, conservar respuesta textual y la operación válida. No incluir un audio de confirmación si no hay turno confirmado. El envío vincula destinatario a la identidad verificada del mensaje entrante.
+
+## 4. Criterios de aceptación
+1. Verificación GET legítima, webhook firmado correcto y ataque con firma incorrecta (sin escrituras).
+2. Dos tenants con cuentas separadas: enrutamiento correcto, sender y WAMID no pueden transferir permisos; un número/WABA no configurado no ejecuta nada.
+3. Mensaje de texto entra, consulta agenda real, recibe oferta, propone y confirma en evento posterior. Reserva aparece en PostgreSQL de prueba. Cancelar y reprogramar sólo propio.
+4. Duplicados, entrega paralela, error/reintento del worker y conflicto de horario no duplican ni pierden reservas; fallos de proveedor no inventan un resultado. Evitar reenvío remoto de estado incierto.
+5. Audio OGG/Opus válido con mocks de API: metadata, descarga, transcripción, respuesta textual y TTS multimedia. No enviar audio no solicitado fuera de canal; límites y credenciales validados. Probar error de descarga, síntesis y formato, y fallback sin nueva reserva.
+6. Probar firma sobre raw body en router final, degradación y aislamiento. Typecheck, build, migraciones, suite completa contra PostgreSQL aislado. CI remoto y PR borrador, sin tocar main.
+7. Documentar configuración exacta y pasos para una prueba futura con número de prueba de Meta y proveedor de voz. Prueba real sólo después de autorización explícita; no declarar conectada en esta fase.
+
+## 5. Referencias oficiales
+- [WhatsApp Business Platform Cloud API](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview).
+- [Meta Webhooks: firma y desafío](https://developers.facebook.com/docs/graph-api/webhooks/getting-started).
+- [Webhooks y mensajes interactivos](https://developers.facebook.com/docs/whatsapp/guides/interactive-messages).
+- [P4: contrato conversacional](020-recepcionista-whatsapp.md).
+
+Los nombres finales de variables, rutas y límites se consolidarán después de integrar y verificar los adaptadores.
