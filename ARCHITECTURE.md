@@ -606,15 +606,16 @@ Conceptualmente:
     Configuración estructurada
         |
         v
-    Validación backend
+    Validación backend + vista previa
         |
         v
-    Persistencia
+    Confirmación del dueño
+        |
+        v
+    Persistencia atómica
         |
         v
     Tenant configurado
-        |
-        +--> Confirmación del dueño
         |
         +--> Activar canal WhatsApp verificado
 
