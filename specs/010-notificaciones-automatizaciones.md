@@ -1,5 +1,7 @@
 # Especificación 010 — Notificaciones y automatizaciones
 
+> n8n es un adaptador opcional, no una dependencia de producto. Las referencias a workflows describen una implementación posible; para producción con cuentas de terceros verificar licencia o utilizar Node.js directamente. Mantener eventos, entrega independiente e idempotencia. Ver [nuevo alcance](turnos-ia-whatsapp.md).
+
 ## 1. Objetivo
 
 Definir cómo el sistema emitirá eventos de dominio relacionados con los turnos y cómo esos eventos podrán ser procesados por servicios externos de automatización, inicialmente n8n y WhatsApp.
