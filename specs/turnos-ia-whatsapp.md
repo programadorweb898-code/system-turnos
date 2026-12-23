@@ -1,7 +1,7 @@
 # Spec: Sistema de turnos conversacional por WhatsApp
 
-Estado: borrador para revisión (23/12/2026).
-Producto: System Turnos. Rama de origen: development. Esta propuesta reemplaza el alcance anterior de integración con sitios web una vez aprobada; no modifica contratos vigentes por sí sola.
+Estado: alcance aprobado por el propietario el 23/12/2026; iniciar implementación incremental P1.
+Producto: System Turnos. Rama de origen: development. Esta especificación reemplaza el alcance anterior de integración con sitios web. Los contratos y la implementación se actualizan por etapas.
 
 ## 1. Objetivo y alcance
 
