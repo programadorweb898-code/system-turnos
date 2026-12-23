@@ -605,7 +605,7 @@ El borrador usa name, rubro, timezone, services (name, duration, description?, p
 
 El proveedor se habilita explícitamente mediante ONBOARDING_AI_PROVIDER=openai-compatible, ONBOARDING_AI_BASE_URL, ONBOARDING_AI_MODEL y ONBOARDING_AI_API_KEY. Las credenciales residen en variables servidor, nunca en el frontend/prompt/repositorio. Sin configuración el chat retorna indisponibilidad; las pruebas usan proveedor inyectado. El adaptador exige base HTTPS, timeout 20 segundos y límite de 100 KB de respuesta; impide redirecciones. Esta etapa no requiere pago durante pruebas y no llama al proveedor real sin configuración explícita.
 
-## 29. Recepcionista por canal simulado (P4, contrato propuesto)
+## 30. Recepcionista por canal simulado (P4, contrato propuesto)
 
 POST /api/v1/admin/receptionist/simulate, JWT administrativo. Endpoint de prueba, habilitación explícita en entorno no productivo; nunca canal público ni envía WhatsApp. Tenant desde JWT. Request:
 
