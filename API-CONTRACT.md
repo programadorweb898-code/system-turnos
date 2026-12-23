@@ -586,3 +586,21 @@ La grilla de inicio se ancla a cada franja de atención en zona horaria del nego
 ## 27. Nuevos contratos pendientes
 
 Los endpoints conversacionales/WhatsApp y la gestión de cliente por canal son propuestos en [turnos-ia-whatsapp.md, sección 6](specs/turnos-ia-whatsapp.md#6-contratos-nuevos-propuestos-a-acordar-antes-de-implementar), no disponibles hasta su implementación y pruebas. P1 se desarrolla en ramas separadas, sin merge a development/main ni despliegue de producción.
+
+## 28. Configuración conversacional inicial (P2, en implementación)
+
+Consultar [especificación 018](specs/018-configurador-agenda-ia.md). Chat y confirmación son operaciones distintas. Cada respuesta de chat entrega el borrador completo y su versión: el dueño puede revisar o seguir cambiándolo. No persiste servicios, horarios ni reglas hasta confirmar una versión explícitamente. El alcance inicial es negocio draft sin agenda configurada. La edición destructiva de agendas existentes no está habilitada. El contrato preciso de las rutas y códigos se consolidará al verificar la implementación.
+
+### Chat de configuración inicial
+
+POST /api/v1/admin/onboarding/chat, Bearer JWT administrativo. Request `{ message: string, conversationId?: UUID }` (mensaje de 1 a 2000 caracteres). Sin conversationId inicia una conversación; con ID continúa la propia. Respuesta 200: `{ assistantMessage, conversationId, draftVersion, draft, missingFields, validationErrors }`. No guardar configuración al responder al chat ni siquiera si el propietario escribe "confirmo". El perfil y la agenda sólo se aplican en la confirmación de la versión exacta. Se conserva el borrador en PostgreSQL, no sólo memoria del modelo. Límite de chat: 10 solicitudes por usuario autenticado por minuto (429 RATE_LIMIT_EXCEEDED).
+
+### Confirmar la vista previa
+
+POST /api/v1/admin/onboarding/confirm. Request `{conversationId: UUID, draftVersion: integer positivo, idempotencyKey: string de 1–120 caracteres}`. Respuesta 200: `{applied: true, conversationId, draftVersion, tenantId, status: "draft", activationRequirements}`. La misma solicitud repetida no crea duplicados; la versión desactualizada, una nueva clave después de persistencia o una agenda previamente configurada producen conflicto. 400 para datos inválidos o borrador incompleto; 401/403 por autenticación/permiso; 404 para conversación inexistente o ajena; 409 por conflictos; 503 si el proveedor no está disponible en chat. El chat no envía mensajes a clientes ni activa el canal.
+
+### Perfil informativo y proveedor
+
+El borrador usa name, rubro, timezone, services (name, duration, description?, price?), professionals (name, serviceNames), businessHours (dayOfWeek, startTime, endTime), blockedTimes (ISO con offset, reason?, professionalName?), maxDailyAppointments, minimumBookingNoticeHours, appointmentIntervalMinutes, cancellationPolicy?, customerFields (si se omite, name y phone; si se especifica, debe incluir name y phone; notes opcional). Cuando existe, el GET/PATCH del tenant devuelve onboardingProfile con rubro, cancellationPolicy, customerFields y servicePrices; no acepta una edición directa de ese perfil. Precios, política y campos del cliente son informativos hasta etapas posteriores.
+
+El proveedor se habilita explícitamente mediante ONBOARDING_AI_PROVIDER=openai-compatible, ONBOARDING_AI_BASE_URL, ONBOARDING_AI_MODEL y ONBOARDING_AI_API_KEY. Las credenciales residen en variables servidor, nunca en el frontend/prompt/repositorio. Sin configuración el chat retorna indisponibilidad; las pruebas usan proveedor inyectado. El adaptador exige base HTTPS, timeout 20 segundos y límite de 100 KB de respuesta; impide redirecciones. Esta etapa no requiere pago durante pruebas y no llama al proveedor real sin configuración explícita.
