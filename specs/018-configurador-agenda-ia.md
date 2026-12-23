@@ -24,7 +24,7 @@ Campos parciales mientras conversa; para confirmar deben satisfacerse requisitos
 - businessHours: día 0..6, horas válidas HH:mm, franjas no superpuestas. Un servicio debe caber en una franja válida.
 - blockedTimes: fechas ISO con offset y fin posterior al inicio; profesional opcional del borrador.
 - maxDailyAppointments, minimumBookingNoticeHours, appointmentIntervalMinutes (entero 1..1440; duración separada).
-- cancellationPolicy y customerFields (metadatos informativos hasta implementar la política/identidad de cliente; no afirmar que se aplican).
+- cancellationPolicy (texto opcional) y customerFields (claves name, phone obligatorias, notes opcional). Son metadatos informativos hasta implementar la política/identidad del cliente; no afirmar que ya se aplican.
 
 La API estricta valida límites, referencias, duplicados, rangos, zona horaria, coherencia y devuelve campos faltantes/errores de negocio. El modelo puede sugerir opciones, pero si faltan datos no los confirma por el propietario. El propietario puede corregir el borrador y recibir detalle de nuevo.
 
@@ -32,7 +32,7 @@ La API estricta valida límites, referencias, duplicados, rangos, zona horaria, 
 
 Autenticación administrativa y tenant/user sólo del contexto verificado. Una conversación tiene id opaco UUID, versión incremental, borrador, historial limitado y estado abierto/aplicado. No acceder a conversaciones de otros usuarios o tenants. Cada respuesta de modelo se valida antes de guardar borrador; no guardar contenido inválido. No mantener transacción SQL abierta mientras espera el proveedor. Actualizar versión por compare-and-swap; si otra edición ocurrió, devolver conflicto, sin sobreescribir. La confirmación exige conversationId, draftVersion e idempotencyKey; repetir exactamente la operación devuelve resultado existente. Si la versión cambió, solicitar revisión. Si el tenant ya tiene configuración anterior o se modificó desde que empezó el borrador, preservar datos y reportar conflicto en vez de reemplazarlos.
 
-En confirmación: lock del borrador y tenant, coordinación con lock de agenda existente, validar permiso y borrador otra vez, escribir reglas del tenant, servicios, profesionales y asignaciones, horarios y bloqueos dentro de una única transacción. Persistir referencia del resultado/idempotencia en la misma transacción. Fallo implica rollback completo; nunca publicar automáticamente. PII/credenciales quedan fuera del contexto enviado al modelo.
+En confirmación: lock del borrador y tenant, coordinación con lock de agenda existente, validar permiso y borrador otra vez, escribir reglas del tenant, servicios, profesionales y asignaciones, horarios y bloqueos dentro de una única transacción. Persistir referencia del resultado/idempotencia y onboardingProfile (rubro, política informativa, campos del cliente y precios informativos por serviceId) en la misma transacción. El perfil puede verse en la respuesta de administración del tenant; no se edita directamente por PATCH. Fallo implica rollback completo; nunca publicar automáticamente. PII/credenciales quedan fuera del contexto enviado al modelo.
 
 ## API propuesta
 
