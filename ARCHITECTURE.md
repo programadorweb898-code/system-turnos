@@ -11,9 +11,8 @@ La arquitectura debe separar claramente:
 - Configuración del negocio.
 - Motor de reservas.
 - API.
-- Interfaz pública.
-- Panel administrativo.
-- Integración mediante widget.
+- Panel administrativo y chat de configuración.
+- Recepción conversacional por WhatsApp.
 - Automatizaciones y notificaciones.
 
 ## 2. Principios arquitectónicos
@@ -36,22 +35,17 @@ La arquitectura seguirá estos principios:
 
 La arquitectura conceptual es:
 
-    SYSTEM TURNOS
-           |
-    +------+------+------+
-    |             |      |
-    v             v      v
-Configuración  Booking  Integraciones
-    |           Engine       |
-    v             |          +--> Widget
-Config Engine     v          +--> n8n
-Wizard / IA   PostgreSQL
-                  / Neon
-                    |
-                    v
-              Eventos / Outbox
+    Panel Next.js -> Configurador IA -> API Express
+                                     |
+    WhatsApp -> Webhook firmado -> Recepcionista IA -> API Express
+                                     |
+                               Booking Engine
+                                     |
+                               PostgreSQL / Neon
+                                     |
+                              Eventos y notificaciones
 
-La interfaz pública y el widget deben utilizar el mismo Booking Engine.
+Los roles de IA comparten proveedor intercambiable pero tienen herramientas distintas. El backend es la autoridad final; las automatizaciones externas son opcionales.
 
 ## 4. Repositorios
 
@@ -103,12 +97,11 @@ system-turnos-frontend
 
 Responsabilidad:
 
-- Interfaz pública.
+- Registro y login.
 - Panel administrativo.
-- Configuración.
-- Selección de fechas.
-- Selección de horarios.
-- Widget.
+- Chat de configuración.
+- Calendario y gestión de reservas.
+- Conexión WhatsApp.
 - Experiencia responsive.
 - Accesibilidad.
 - Pruebas frontend.
@@ -325,61 +318,17 @@ Como mínimo deberán contemplarse conceptualmente:
 
 Los estados definitivos y las transiciones válidas deberán establecerse en las especificaciones funcionales correspondientes.
 
-## 12. Página pública de reservas
+## 12. Canal de reservas
 
-La plataforma debe permitir generar una interfaz pública para negocios que no poseen sitio web.
+El canal de cliente del MVP es el WhatsApp del negocio. No se requiere cuenta del cliente ni sitio web. La agenda se configura desde el panel de la plataforma. La posible página pública propia queda fuera de esta etapa.
 
-Ejemplo conceptual:
+## 13. Vinculación y recepción de WhatsApp
 
-    turnos.<plataforma>/<slug>
+Usar el canal oficial autorizado por el propietario. Un webhook firmado resuelve el tenant por identificador de número (phone_number_id) y el cliente por remitente autenticado. Debe deduplicar eventos y conservar el contexto de manera aislada. No inferir el tenant desde contenido libre.
 
-Esta interfaz debe permitir:
+## 14. Retiro de integración de páginas externas
 
-1. Identificar el negocio.
-2. Seleccionar servicio.
-3. Seleccionar profesional cuando corresponda.
-4. Seleccionar fecha.
-5. Consultar disponibilidad.
-6. Seleccionar horario.
-7. Introducir los datos requeridos.
-8. Confirmar la reserva.
-
-La interfaz no debe implementar reglas de disponibilidad por cuenta propia.
-
-## 13. Widget
-
-Los negocios que ya poseen un sitio web podrán integrar el sistema mediante un widget.
-
-Objetivos:
-
-- Integración sencilla.
-- No modificar directamente el código fuente del sitio.
-- Aislar la aplicación de reservas.
-- Mantener responsive design.
-- Permitir configuración visual.
-
-La primera versión deberá priorizar una integración segura y desacoplada.
-
-Las estrategias exactas de implementación del widget se definirán en una especificación propia.
-
-## 14. Análisis de sitios existentes
-
-Como parte de la experiencia de integración, la plataforma podrá analizar un sitio existente para proponer:
-
-- Ubicación del widget.
-- Estilo visual.
-- Colores.
-- Tipografías.
-- Espaciado.
-- Componentes visuales relevantes.
-
-El análisis puede utilizar automatización, crawling, Playwright e IA cuando sea necesario.
-
-### Restricción
-
-El sistema no debe modificar automáticamente el sitio externo en esta etapa.
-
-El resultado del análisis debe utilizarse para configurar o proponer la integración del widget.
+El nuevo producto excluye widget, análisis y conexión de sitios web de terceros. El código legado se retira de forma incremental una vez que el canal WhatsApp y sus pruebas estén disponibles, sin pérdida de reservas ni eliminación de datos sin autorización.
 
 ## 15. Configuración del negocio
 
@@ -415,11 +364,12 @@ El backend debe:
 1. Recibir la configuración.
 2. Validarla.
 3. Aplicar reglas de negocio.
-4. Persistirla si es válida.
+4. Mostrar y confirmar la versión del borrador con el propietario.
+5. Persistirla de forma atómica si es válida.
 
 La IA no debe ser la fuente de verdad.
 
-No debe decidir directamente si un horario puede reservarse.
+No debe decidir directamente si un horario puede reservarse. El agente recepcionista interpreta intenciones y sólo usa herramientas autorizadas para consultar disponibilidad y gestionar las reservas propias del cliente. El servidor exige confirmación y controla concurrencia, límites, intervalos y asignaciones.
 
 ## 17. Autenticación y autorización
 
@@ -478,7 +428,7 @@ El uso concreto de Outbox debe justificarse según los requisitos de confiabilid
 
 ## 20. n8n
 
-n8n será una capa de automatización externa.
+n8n podrá utilizarse como capa opcional de prototipado y automatización externa, sujeto a licencia y privacidad. La alternativa de producción es implementar webhook, herramientas y orquestación en el propio backend.
 
 Puede encargarse de:
 
@@ -565,7 +515,7 @@ La arquitectura inicial contempla:
     Frontend → Vercel
     Backend  → Render
     Database → Neon
-    Automations → n8n
+    Automations → Node.js / n8n opcional
 
 Estas tecnologías son decisiones de infraestructura iniciales y pueden cambiar mediante una decisión arquitectónica documentada.
 
@@ -598,15 +548,15 @@ Responsable de persistencia e integridad de datos.
 
 ### IA
 
-Responsable de asistencia y transformación de configuración cuando corresponda.
+Responsable de asistencia conversacional para configuración y recepción; no controla reglas ni acceso directo a la base.
 
 ### n8n
 
-Responsable de automatizaciones externas.
+Automatizaciones externas opcionales compatibles con licencia; nunca autoridad de reservas.
 
-### Widget
+### Canal WhatsApp
 
-Responsable de exponer la experiencia de reservas dentro de sitios externos.
+Transporte autenticado para mensajes, identidad del cliente y entrega, separado del motor.
 
 Ningún componente debe asumir responsabilidades pertenecientes a otro sin una decisión explícita.
 
@@ -617,7 +567,7 @@ Conceptualmente:
     Cliente
       |
       v
-    Frontend / Widget
+    WhatsApp / agente recepcionista
       |
       v
     API
@@ -664,9 +614,9 @@ Conceptualmente:
         v
     Tenant configurado
         |
-        +--> Página pública
+        +--> Confirmación del dueño
         |
-        +--> Widget
+        +--> Activar canal WhatsApp verificado
 
 ## 31. Evolución futura
 
@@ -681,7 +631,6 @@ La arquitectura debe permitir incorporar posteriormente:
 - Integraciones adicionales.
 - Más canales de reserva.
 - Aplicaciones móviles.
-- Integraciones profundas con sitios externos.
 
 Estas funcionalidades no forman parte del alcance inicial salvo que una especificación las incorpore explícitamente.
 
