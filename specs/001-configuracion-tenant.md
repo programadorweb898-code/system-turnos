@@ -12,7 +12,7 @@ La plataforma es multi-tenant.
 
 Cada negocio debe disponer de una configuración propia antes de poder publicar su sistema de reservas.
 
-Esta especificación define la base funcional sobre la que posteriormente se apoyarán la disponibilidad, la página pública y el widget.
+Esta especificación define la base funcional de la disponibilidad y de los agentes configurador y recepcionista. El canal de reservas del MVP es WhatsApp (ver [nuevo alcance](turnos-ia-whatsapp.md)).
 
 ## 3. Actores
 
@@ -76,7 +76,7 @@ El sistema debe permitir crear un tenant con los datos mínimos requeridos.
 
 ### RF-002 — Identificación pública
 
-Cada tenant debe disponer de un slug único que permita identificar su página pública.
+Cada tenant debe disponer de un slug único. No representa una exigencia de sitio web externo. El alta pública y el intervalo entre inicios se describen en la nueva especificación.
 
 ### RF-003 — Zona horaria
 
