@@ -1,5 +1,7 @@
 # API-CONTRACT.md — Contrato entre Frontend y Backend
 
+**Transición aprobada (23/12/2026):** el canal principal será WhatsApp, sin sitios externos. Los contratos `/public/sites/:publicKey` existentes se documentan como legado hasta completar el reemplazo; no se amplían. Los endpoints de la sección nueva son propuestos hasta verificar su implementación. Ver [especificación aprobada](specs/turnos-ia-whatsapp.md).
+
 ## 1. Objetivo
 
 Este documento define las reglas y contratos que utilizarán el frontend y el backend de System Turnos para comunicarse.
@@ -547,3 +549,40 @@ Body: `{ "startAt": "2026-11-20T14:00:00.000Z", "professionalId": "uuid-opcional
 - `429 RATE_LIMIT_EXCEEDED`: demasiadas solicitudes.
 
 Las respuestas de estas rutas y la respuesta de creación que contiene `managementToken` deben incluir `Cache-Control: no-store`. El frontend conservará el enlace privado sin exponer el token en query string, logs, analytics ni almacenamiento local persistente.
+
+## 25. Registro autónomo de negocio (P1)
+
+POST /api/v1/auth/register, sin autenticación; crea negocio draft y administrador en una única transacción. No vincula sitio externo ni acredita el email. El acceso se realiza luego mediante el login existente. La verificación de email antes de activar canal real se implementará en etapa posterior.
+
+Request:
+
+```json
+{
+  "businessName": "Barbería Ejemplo",
+  "timezone": "America/Argentina/Buenos_Aires",
+  "email": "dueno@example.com",
+  "password": "UnaClaveDePrueba123!",
+  "slug": "barberia-ejemplo"
+}
+```
+
+- businessName obligatorio, 1–120 caracteres después de trim.
+- timezone obligatorio, identificador válido de zona horaria, 1–100 caracteres. El panel sugiere America/Argentina/Buenos_Aires.
+- email obligatorio, se normaliza a minúsculas y sin espacios externos, máximo 255 caracteres.
+- password obligatorio, mínimo 12 caracteres y máximo 72 bytes UTF-8.
+- slug opcional, 1–80 caracteres, minúsculas/números separados por guiones. Se genera uno con sufijo único si se omite.
+- Campos desconocidos (tenantId, role, status, etc.) rechazados.
+
+201 Created: `{ business: { id, name, slug, timezone, status: "draft" }, user: { id, email, tenantId, role: "ADMIN" } }`. No incluye contraseña, hash ni token.
+
+400 INVALID_REQUEST: datos inválidos. 409 REGISTRATION_CONFLICT: email o slug no disponible; error genérico. 429 RATE_LIMIT_EXCEEDED: máximo cinco intentos por IP/15 minutos, separado de login. Los fallos inesperados quedan en 500 con error genérico existente.
+
+## 26. Intervalo de inicios de turnos (P1)
+
+GET /api/v1/admin/tenant y PATCH /api/v1/admin/tenant incluyen `appointmentIntervalMinutes`. En PATCH es un campo opcional (entero 1–1440, default de tenant nuevo 15). El backend toma el tenant de JWT. 400 INVALID_REQUEST para valores inválidos. Una migración aditiva conserva datos y asigna 15 a tenants existentes.
+
+La grilla de inicio se ancla a cada franja de atención en zona horaria del negocio. Duración del servicio e intervalo de inicio son independientes. Disponibilidad, creación y reprogramación aplican la misma regla. El cambio no cancela ni modifica turnos históricos.
+
+## 27. Nuevos contratos pendientes
+
+Los endpoints conversacionales/WhatsApp y la gestión de cliente por canal son propuestos en [turnos-ia-whatsapp.md, sección 6](specs/turnos-ia-whatsapp.md#6-contratos-nuevos-propuestos-a-acordar-antes-de-implementar), no disponibles hasta su implementación y pruebas. P1 se desarrolla en ramas separadas, sin merge a development/main ni despliegue de producción.

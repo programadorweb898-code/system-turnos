@@ -1,5 +1,7 @@
 # Especificación 008: Acceso público y widget de turnos
 
+> ESPECIFICACIÓN HISTÓRICA / SUPERSEDIDA. No implementar ni ampliar la modalidad página pública/widget en el MVP nuevo. Ver [turnos-ia-whatsapp.md](turnos-ia-whatsapp.md). Se conserva este archivo como trazabilidad del código legado.
+
 ## 1. Objetivo
 
 Definir cómo un negocio publicado ofrece su sistema de turnos a clientes mediante:

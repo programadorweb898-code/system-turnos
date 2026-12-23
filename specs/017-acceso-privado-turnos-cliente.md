@@ -1,5 +1,7 @@
 # Especificación 017 — Acceso privado del cliente a su turno
 
+> Alcance revisado: en el MVP WhatsApp el cliente se identifica por canal/remitente verificados y las herramientas sólo autorizan sus reservas. La propuesta de token por enlace se conserva como referencia histórica, no como requisito del canal conversacional. No exponer rutas administrativas ni permitir identificación únicamente por UUID/teléfono escrito. Ver [nuevo alcance](turnos-ia-whatsapp.md).
+
 ## 1. Objetivo y alcance
 
 Permitir que un cliente sin cuenta consulte, cancele o reprograme únicamente su propio turno. Esta especificación complementa 004, 005 y 009. No habilita esas rutas por sí sola: su implementación requiere backend, contrato, pruebas y una forma de entregar el acceso al cliente.

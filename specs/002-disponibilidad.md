@@ -10,7 +10,7 @@ La disponibilidad debe ser calculada por el backend mediante el Booking Engine y
 
 La disponibilidad es una operación central del sistema.
 
-El frontend y el widget pueden solicitar horarios disponibles, pero el resultado mostrado al cliente es informativo hasta que el backend vuelve a validar las condiciones durante la creación del turno.
+El panel administrativo y el agente recepcionista pueden solicitar horarios disponibles, pero el resultado mostrado al cliente es informativo hasta que el backend vuelve a validar las condiciones durante la creación del turno.
 
 El Booking Engine es la fuente de verdad para esta lógica.
 
@@ -152,7 +152,7 @@ La disponibilidad no reemplaza la validación transaccional durante la creación
 
 La generación de intervalos debe utilizar una granularidad definida por la configuración del sistema.
 
-Para el MVP, la granularidad inicial será de 15 minutos.
+Para el MVP, el intervalo entre inicios es configurable por tenant mediante appointmentIntervalMinutes (entero 1–1440, valor por defecto 15). Se ancla al inicio de cada franja de atención y es independiente de la duración del servicio. Consulta, creación y reprogramación deben aplicar la misma regla en el horario local del negocio. Consultar la [nueva especificación](turnos-ia-whatsapp.md).
 
 ### RN-011 — Pertenencia al tenant
 
@@ -189,8 +189,8 @@ Los parámetros definitivos deberán permitir identificar:
 
 La consulta de disponibilidad debe diseñarse para poder utilizarse tanto desde:
 
-- la página pública;
-- el widget;
+- el agente recepcionista de WhatsApp;
+- el panel administrativo;
 - el panel administrativo cuando sea necesario.
 
 La implementación inicial debe priorizar corrección y claridad.

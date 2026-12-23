@@ -65,7 +65,7 @@ No se debe comenzar una implementación importante sin una especificación sufic
 
 La especificación precede al plan y a la implementación.
 
-## 7. Integraciones iniciales
+## 7. Integraciones iniciales (histórica; reemplazada por decisión 31)
 
 El producto contempla dos formas principales de uso:
 
@@ -74,7 +74,7 @@ El producto contempla dos formas principales de uso:
 
 La integración mediante modificación profunda del código fuente de sitios externos queda fuera del alcance inicial.
 
-## 8. IA como interfaz de configuración
+## 8. IA como interfaz de configuración (ampliada por decisión 32)
 
 La IA podrá ayudar al profesional a expresar su configuración en lenguaje natural.
 
@@ -256,7 +256,7 @@ La publicación y despublicación son operaciones administrativas.
 
 Despublicar un negocio impide nuevas reservas públicas, pero no elimina el historial existente.
 
-## 26. Acceso público sin exposición de datos administrativos
+## 26. Acceso público sin exposición de datos administrativos (canal reemplazado por decisión 31)
 
 La página pública y el widget utilizarán el mismo backend y Booking Engine que las operaciones administrativas, pero mediante recursos públicos limitados.
 
@@ -286,7 +286,7 @@ La anticipación mínima se expresará en horas.
 Estas reglas no serán decididas por el cliente ni por el Booking Engine; el Booking Engine únicamente las aplicará y validará.
 
 
-## 30. Acceso privado del cliente a un turno mediante token opaco
+## 30. Acceso privado del cliente a un turno mediante token opaco (canal legado; reevaluar según decisión 31)
 
 Para gestionar un turno sin cuenta se utilizará una credencial de capacidad exclusiva de ese turno: 32 bytes aleatorios, codificados en base64url. El backend almacenará solo su hash SHA-256 junto con tenant, turno y vencimiento. El UUID del turno y los datos de contacto no son factores de autorización. La decisión se detalla en `specs/017-acceso-privado-turnos-cliente.md` y el contrato propuesto en `API-CONTRACT.md`.
 
@@ -295,3 +295,17 @@ Se evita un JWT reutilizable para clientes: el token opaco permite revocación i
 Las notificaciones de reserva, reprogramación y cancelación por WhatsApp son objetivo del flujo completo. Una cola transaccional debe conservar los avisos pendientes sin almacenar el token en claro; el material necesario para construir el enlace se protege cifrado y se elimina tras entrega o vencimiento.
 
 Las rutas públicas de gestión no se activarán hasta contar con validación de extremo a extremo, auditoría del actor cliente y una forma de entrega/conservación del enlace. Los turnos existentes sin token seguirán administrándose por el negocio; no habrá recuperación anónima mediante teléfono o nombre.
+
+## 31. Cambio de producto: SaaS de turnos conversacional (aprobado 23/12/2026)
+
+El dueño se registra, configura su agenda y conecta el WhatsApp del negocio. El cliente reserva, cancela y reprograma conversando por ese canal, sin cuenta. Se elimina la modalidad de sitios externos y widget. No implementar nuevos contratos dependientes de publicKey de un sitio. Se preservan datos/historial durante la transición y se revisa el retiro de rutas sólo después del reemplazo. Una página pública propia no es necesaria en el MVP. Esta decisión prevalece sobre las decisiones de integraciones iniciales y acceso por sitio.
+
+## 32. Dos roles de IA en ejecución
+
+Configurador del propietario y recepcionista de clientes. La propuesta de configuración exige confirmación y validación del backend. El recepcionista usa herramientas tipadas y contexto verificado por canal; el motor de reservas y la base de datos siguen siendo fuente de verdad. n8n es opcional: prototipar sin credenciales/datos sensibles y validar licencia comercial antes de adoptarlo en producción. No se contrata ningún servicio en esta etapa.
+
+## 33. Intervalo configurable de inicio
+
+Separar duración del servicio (minutos) del intervalo entre inicios. Valor por defecto 15 minutos para preservar la grilla de disponibilidad actual. Aplicar el mismo criterio al consultar, reservar y reprogramar. Preservar reservas históricas y validar nuevos inicios en el horario local del tenant.
+
+Especificación aprobada: [turnos-ia-whatsapp.md](specs/turnos-ia-whatsapp.md).

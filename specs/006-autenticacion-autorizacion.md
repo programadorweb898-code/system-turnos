@@ -16,7 +16,7 @@ La plataforma es multi-tenant. Cada negocio constituye un tenant independiente.
 
 El administrador es el propietario o responsable del negocio y debe poder acceder a las funciones privadas de administración de su tenant.
 
-El cliente utiliza la página pública de turnos o el widget integrado en un sitio existente para consultar disponibilidad y solicitar turnos.
+El cliente conversa con el asistente de WhatsApp del negocio, sin cuenta de plataforma. El backend verifica canal y remitente para gestionar sólo sus reservas. El dueño se registra de forma autónoma y utiliza JWT administrativo. Ver [nuevo alcance](turnos-ia-whatsapp.md).
 
 La identidad y los permisos del administrador no deben depender de datos enviados arbitrariamente por el frontend.
 

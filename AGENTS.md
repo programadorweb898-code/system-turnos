@@ -33,14 +33,7 @@ El sistema debe permitir que un negocio configure, entre otros aspectos:
 - Bloqueos de agenda.
 - Información pública del negocio.
 
-La plataforma debe soportar dos formas principales de uso:
-
-1. Negocios sin sitio web:
-   - La plataforma proporciona una página pública de reservas.
-2. Negocios con sitio web:
-   - La plataforma proporciona un mecanismo de integración mediante widget.
-
-Ambas modalidades deben utilizar el mismo motor de reservas.
+El dueño configura el negocio en un panel mediante un agente conversacional. El cliente reserva por el WhatsApp del negocio mediante un agente recepcionista. Ambos consumen la API multi-tenant y el mismo motor de reservas. No se desarrolla integración con sitios web externos. El alcance se fija en `specs/turnos-ia-whatsapp.md`.
 
 ## 3. Arquitectura general
 
@@ -107,10 +100,10 @@ Repositorio independiente para:
 
 - Next.js.
 - TypeScript.
-- Interfaz pública.
-- Panel administrativo.
-- Sistema de selección de turnos.
-- Widget de integración.
+- Registro e inicio de sesión.
+- Panel administrativo y agenda.
+- Chat de configuración y revisión de borradores.
+- Gestión de conexión del canal WhatsApp.
 
 El Frontend Agent es responsable de este repositorio.
 
@@ -300,54 +293,22 @@ La IA podría transformar esa descripción en una configuración estructurada.
 Sin embargo:
 
 - La IA no es la fuente de verdad del sistema.
-- La IA no controla directamente las reservas.
+- La IA recepcionista sólo invoca herramientas de negocio autorizadas; la API controla las reservas.
 - La IA no debe ejecutar cambios críticos sin validación.
 - La configuración generada debe validarse antes de persistirse.
 - Las reglas de negocio deben permanecer determinísticas.
 
-## 15. Página pública de reservas
+## 15. Agente configurador
 
-Para negocios sin sitio web, la plataforma debe proporcionar una página pública de reservas.
+Debe producir un borrador estructurado, preguntar información faltante y permitir su revisión. El backend valida y persiste sólo con confirmación explícita y transacción. El contexto autenticado determina el tenant.
 
-Ejemplo conceptual:
+## 16. Agente recepcionista de WhatsApp
 
-```
-turnos.<plataforma>/mi-negocio
-```
+Debe utilizar los servicios de negocio y no inventar disponibilidad. Identidad del tenant y del cliente derivadas de un webhook autenticado. Cualquier reserva, cancelación o reprogramación requiere confirmación del cliente y autorización de la API. Las dos funciones de IA son roles separados en tiempo de ejecución, no reemplazan a los agentes de desarrollo.
 
-La página debe utilizar el mismo Booking Engine que cualquier otra modalidad de integración.
+## 17. Retiro de integración externa
 
-## 16. Widget de integración
-
-Para negocios que ya poseen un sitio web, la plataforma debe ofrecer una integración mediante widget.
-
-El objetivo es permitir que el sistema de reservas aparezca dentro del sitio existente sin modificar directamente su código fuente en esta etapa del proyecto.
-
-El widget debe priorizar:
-
-- Aislamiento.
-- Seguridad.
-- Facilidad de integración.
-- Responsive design.
-- Compatibilidad.
-- Configuración visual.
-
-La modificación automática del código fuente de sitios externos queda fuera del alcance actual.
-
-## 17. Diseño visual de integración
-
-Cuando corresponda analizar un sitio existente, el sistema puede utilizar herramientas automatizadas para identificar:
-
-- Estructura.
-- Secciones.
-- Navegación.
-- Colores.
-- Tipografías.
-- Botones.
-- Espacios disponibles.
-- Ubicación apropiada para el widget.
-
-El análisis puede utilizar IA, pero cualquier propuesta de integración debe considerarse una propuesta de configuración, no una autorización para modificar arbitrariamente un sitio externo.
+No se desarrollarán widgets ni análisis o integración de sitios web de terceros. Adaptar dependencias de rutas antiguas de forma incremental; conservar historial y datos hasta aprobar expresamente una migración destructiva. Una página pública de la plataforma queda fuera del MVP.
 
 ## 18. Notificaciones y automatizaciones
 
@@ -359,7 +320,7 @@ La arquitectura debe permitir eventos como:
 - `appointment.updated`
 - `appointment.cancelled`
 
-n8n puede utilizarse para automatizaciones como:
+n8n es opcional y puede utilizarse para prototipos y automatizaciones compatibles con su licencia. Antes de usar cuentas o credenciales de terceros en un SaaS comercial, verificar condiciones. Ejemplos:
 
 - WhatsApp.
 - Email.

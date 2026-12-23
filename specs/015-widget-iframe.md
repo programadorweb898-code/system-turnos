@@ -1,5 +1,7 @@
 # Especificación 015: Integración del widget mediante iframe
 
+> ESPECIFICACIÓN HISTÓRICA / SUPERSEDIDA. El widget de sitios web queda excluido del producto aprobado. No ejecutar nuevos trabajos basados en este documento. Ver [turnos-ia-whatsapp.md](turnos-ia-whatsapp.md).
+
 ## 1. Objetivo
 
 Definir el contrato mínimo para que un negocio con un sitio web existente pueda incorporar el sistema de turnos mediante un widget aislado.

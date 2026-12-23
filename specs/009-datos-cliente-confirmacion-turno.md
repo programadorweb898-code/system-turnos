@@ -8,7 +8,7 @@ El cliente no requiere una cuenta autenticada en el MVP.
 
 ## 2. Contexto
 
-El cliente accede mediante la página pública o el widget.
+El cliente accede mediante WhatsApp del negocio; el teléfono se toma del remitente verificado. La información mínima se recoge por conversación y se valida en el backend.
 
 Después de seleccionar servicio, fecha, horario y profesional cuando corresponda, debe proporcionar sus datos y, opcionalmente, información adicional antes de confirmar la reserva.
 
@@ -377,7 +377,7 @@ Esta especificación depende de:
 - `specs/002-disponibilidad.md`
 - `specs/003-creacion-turno.md`
 - `specs/007-publicacion-negocio.md`
-- `specs/008-acceso-publico-widget.md`
+- `specs/turnos-ia-whatsapp.md`
 
 ## 19. Fuera de alcance
 
