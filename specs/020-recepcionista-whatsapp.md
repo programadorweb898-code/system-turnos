@@ -82,3 +82,9 @@ Migraciones aditivas: vínculo de reserva a identidad de canal; ledger de operac
 ## 9. Fuera de alcance
 
 Conexión real a Meta WhatsApp Cloud API, número empresarial, WABA y coexistencia, webhooks firmados, tokens, plantillas, envíos reales, STT/TTS de proveedor, cobros, publicación automática y políticas de cancelación ejecutables. Requieren especificaciones y autorización de canal/costos en etapa siguiente; no tocar producción o main.
+
+## 10. Implementación verificada (P4)
+
+Backend integrado en [PR #33](https://github.com/programadorweb898-code/System-turnos-backend/pull/33), sin merge ni despliegue. PostgreSQL 16.16 aislado, migraciones aplicadas, compilación y typecheck correctos, 44 suites y 335/335 pruebas aprobadas localmente. CI remoto pendiente al crear el PR.
+
+El simulador requiere `RECEPTIONIST_SIMULATION_ENABLED=true` y entorno distinto de producción; JWT de administrador y límite de 30 solicitudes/minuto por usuario autenticado. La entrada de audio simulada requiere confianza >= 0.85 para autorizar una operación. Acepta confirmación inequívoca en un nuevo mensaje: `confirmo`, `sí, confirmo` o `confirmar` (normalización de mayúsculas, acentos y puntuación final). El servidor valida oferta previa real, limita a 8 horarios y 4 profesionales por horario, conserva propiedad por canal y utiliza operación idempotente y lease/CAS de conversación. La salida `pending` incluye timezone y serviceName opcional. Para interpretación real, configuración de servidor `RECEPTIONIST_AI_PROVIDER=openai-compatible`, `RECEPTIONIST_AI_BASE_URL` (HTTPS), `RECEPTIONIST_AI_MODEL`, `RECEPTIONIST_AI_API_KEY`; no configurada ni invocada durante las pruebas. P5 sigue pendiente para WhatsApp y audio real.
