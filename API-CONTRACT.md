@@ -1,5 +1,7 @@
 # API-CONTRACT.md — Contrato entre Frontend y Backend
 
+**Transición aprobada (23/12/2026):** el canal principal será WhatsApp, sin sitios externos. Los contratos `/public/sites/:publicKey` existentes se documentan como legado hasta completar el reemplazo; no se amplían. Los endpoints de la sección nueva son propuestos hasta verificar su implementación. Ver [especificación aprobada](specs/turnos-ia-whatsapp.md).
+
 ## 1. Objetivo
 
 Este documento define las reglas y contratos que utilizarán el frontend y el backend de System Turnos para comunicarse.
